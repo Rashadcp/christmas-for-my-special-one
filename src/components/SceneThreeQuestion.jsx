@@ -8,6 +8,7 @@ export function SceneThreeQuestion({ onReplay }) {
   const [answeredYes, setAnsweredYes] = useState(false);
   const [videoEnded, setVideoEnded] = useState(false);
   const videoRef = useRef(null);
+  const audioRef = useRef(null);
 
   const handleTryNo = () => {
     if (noStatus !== 'visible') return;
@@ -24,12 +25,32 @@ export function SceneThreeQuestion({ onReplay }) {
   };
 
   useEffect(() => {
-    if (answeredYes && videoRef.current) {
-      videoRef.current.play().catch(() => {
-        // Browser may require manual click if unmuted autoplay is blocked
-      });
+    if (answeredYes) {
+      if (videoRef.current) {
+        videoRef.current.muted = true;
+        videoRef.current.play().catch(() => {});
+      }
+      if (audioRef.current) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play().catch(() => {
+          // Song file not added yet or autoplay blocked
+        });
+      }
     }
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+    };
   }, [answeredYes]);
+
+  const handleVideoEnded = () => {
+    setVideoEnded(true);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  };
 
   if (answeredYes) {
     return (
@@ -37,11 +58,13 @@ export function SceneThreeQuestion({ onReplay }) {
         <video
           ref={videoRef}
           src={WISH_CONTENT.videoSrc}
+          muted
           playsInline
           autoPlay
-          onEnded={() => setVideoEnded(true)}
+          onEnded={handleVideoEnded}
           className="h-full w-full object-contain sm:object-cover"
         />
+        <audio ref={audioRef} src={WISH_CONTENT.songSrc} preload="auto" />
 
         {videoEnded && (
           <div className="scene-reveal fixed inset-x-0 bottom-8 z-20 flex justify-center sm:bottom-10">

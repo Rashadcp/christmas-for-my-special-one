@@ -121,8 +121,8 @@ function SingleGiftBox3D({ position, gift, opened, onSelect }) {
 function ResponsiveGiftStage({ openedIds, onSelect }) {
   const { size } = useThree();
   const isMobile = size.width < 640;
-  const spread = isMobile ? 1.52 : 2.25;
-  const boxScale = isMobile ? 0.72 : 1.0;
+  const spread = isMobile ? 1.95 : 2.25;
+  const boxScale = isMobile ? 0.62 : 1.0;
 
   return (
     <>
@@ -242,13 +242,21 @@ export function SceneTwoGifts({ onNext }) {
           onClick={() => setActiveGift(null)}
         >
           <div
-            className="scene-reveal relative max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-[2rem] bg-[#FFF8EE] p-6 text-[#2b1418] shadow-[0_30px_90px_rgba(0,0,0,0.55)] sm:p-9"
+            className={`scene-reveal relative max-h-[88dvh] w-full overflow-y-auto ${
+              activeGift.type === 'letter'
+                ? 'vintage-letter-paper max-w-xl rounded-md p-3.5 sm:p-5'
+                : 'max-w-lg rounded-[2rem] bg-[#FFF8EE] p-6 text-[#2b1418] shadow-[0_30px_90px_rgba(0,0,0,0.55)] sm:p-9'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setActiveGift(null)}
-              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#2b1418]/10 text-[#2b1418] transition-colors hover:bg-[#2b1418] hover:text-[#FFF8EE]"
+              className={`absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+                activeGift.type === 'letter'
+                  ? 'bg-[#3a2314]/10 text-[#3a2314] hover:bg-[#3a2314] hover:text-[#fbf1dc]'
+                  : 'bg-[#2b1418]/10 text-[#2b1418] hover:bg-[#2b1418] hover:text-[#FFF8EE]'
+              }`}
               aria-label="Close gift"
             >
               <X className="h-4 w-4" />
@@ -310,24 +318,36 @@ export function SceneTwoGifts({ onNext }) {
             )}
 
             {activeGift.type === 'letter' && (
-              <div className="text-left">
-                <div className="flex items-center justify-between border-b border-[#2b1418]/10 pb-3">
-                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#c91f2a]">
+              <div className="vintage-letter-frame rounded-sm px-5 py-7 text-left sm:px-9 sm:py-9">
+                <div className="border-b border-[#704522]/30 pb-3 text-center">
+                  <span className="text-xs font-semibold uppercase tracking-[0.26em] text-[#7a3c22]">
                     {activeGift.eyebrow}
                   </span>
-                  <Heart className="h-5 w-5 fill-[#c91f2a] text-[#c91f2a]" />
                 </div>
-                <h3 className="mt-5 font-serif text-3xl font-semibold text-[#2b1418]">
+                <h3 className="mt-5 font-serif text-2xl italic leading-snug text-[#3a2314] sm:text-3xl">
                   {activeGift.title}
                 </h3>
-                <div className="mt-4 space-y-3.5 text-sm leading-relaxed text-[#422a2e] sm:text-[15px]">
+                <div className="mt-5 space-y-4 whitespace-pre-line text-[15px] leading-[1.8] text-[#452b19] sm:text-base">
                   {activeGift.paragraphs.map((p, idx) => (
-                    <p key={idx}>{p}</p>
+                    <p
+                      key={idx}
+                      className={idx === 0 ? 'first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-4xl first-letter:font-bold first-letter:leading-none first-letter:text-[#7c231c]' : ''}
+                    >
+                      {p}
+                    </p>
                   ))}
                 </div>
-                <p className="mt-6 border-t border-[#2b1418]/10 pt-4 font-serif text-lg italic text-[#2b1418]">
-                  {activeGift.closing}
-                </p>
+                <div className="mt-7 flex items-end justify-between gap-4 border-t border-[#704522]/30 pt-5">
+                  <div
+                    className="vintage-wax-seal flex h-12 w-12 shrink-0 items-center justify-center rounded-full"
+                    aria-hidden="true"
+                  >
+                    <Heart className="h-5 w-5 fill-[#f6d9d2] text-[#f6d9d2]" />
+                  </div>
+                  <p className="whitespace-pre-line text-right font-serif text-lg italic leading-relaxed text-[#3a2314]">
+                    {activeGift.closing}
+                  </p>
+                </div>
               </div>
             )}
 
@@ -335,7 +355,11 @@ export function SceneTwoGifts({ onNext }) {
               <button
                 type="button"
                 onClick={() => setActiveGift(null)}
-                className="rounded-full bg-[#2b1418] px-7 py-2.5 text-xs font-semibold text-[#FFF8EE] transition-transform hover:scale-[1.03]"
+                className={`rounded-full px-7 py-2.5 text-xs font-semibold transition-transform hover:scale-[1.03] ${
+                  activeGift.type === 'letter'
+                    ? 'bg-[#5e2a1d] text-[#fbf1dc] shadow-md'
+                    : 'bg-[#2b1418] text-[#FFF8EE]'
+                }`}
               >
                 {allOpened && activeGift.id === 3 ? 'Done Reading' : 'Back to Gifts'}
               </button>
