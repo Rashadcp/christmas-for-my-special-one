@@ -9,7 +9,7 @@ export const WISH_CONTENT = {
       ribbonColor: '#f4b942',
       label: 'Gift 1',
       type: 'image-panda',
-      image: '/gift-panda.png',
+      image: '/ezgif.com-gif-maker.gif',
       title: 'A Little Hug For You',
       caption: 'Sending you the biggest, warmest panda hug this Christmas, Babe.',
     },

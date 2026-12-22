@@ -263,7 +263,7 @@ export function SceneTwoGifts({ onNext }) {
                   <img
                     src={activeGift.image}
                     alt={activeGift.title}
-                    className="panda-alive h-56 w-56 rounded-2xl object-contain sm:h-64 sm:w-64"
+                    className="h-56 w-56 rounded-2xl object-contain sm:h-64 sm:w-64"
                   />
                 </div>
                 <h3 className="mt-5 font-serif text-3xl font-semibold text-[#2b1418]">
