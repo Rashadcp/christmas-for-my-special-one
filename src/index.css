@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100dvh;
+    min-height: -webkit-fill-available;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Scene 1: Twinkling stars */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.28; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.star-twinkle {
+  animation: twinkle var(--dur, 2.8s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* Scene 1: Gentle falling snow */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 0.9; }
+  90% { opacity: 0.85; }
+  100% {
+    transform: translate3d(var(--drift, 30px), 110vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.snowflake {
+  animation: snowfall var(--dur, 9s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes greeting {
+  0%, 100% { opacity: 0; transform: translateY(12px); }
+  18%, 84% { opacity: 1; transform: translateY(0); }
+}
+
+.flight-greeting {
+  position: absolute;
+  inset: 74% 0 auto;
+  z-index: 21;
+  color: #ffedbb;
+  text-align: center;
+  font-size: min(13vw, 9vh);
+  text-shadow: 0 3px 12px #071a34, 0 0 28px #ffba5466;
+  animation: greeting 6.4s both;
+}
+
+/* Scene 1: Balloon rise bottom -> center & bob */
+@keyframes balloonRise {
+  0% {
+    transform: translate3d(0, 62vh, 0) scale(0.85);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes balloonBob {
+  0%, 100% { transform: translateY(0px) rotate(-2.5deg); }
+  50% { transform: translateY(-16px) rotate(2.5deg); }
+}
+
+.balloon-rise {
+  animation: balloonRise 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.balloon-bob {
+  animation: balloonBob var(--dur, 3.2s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* Pop burst particle */
+@keyframes popParticle {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.pop-particle {
+  animation: popParticle 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Gift 1: Cute GIF-like panda wiggle & bounce */
+@keyframes pandaBounce {
+  0%, 100% { transform: translateY(0px) rotate(-2deg) scale(1); }
+  25% { transform: translateY(-8px) rotate(1.5deg) scale(1.025); }
+  50% { transform: translateY(0px) rotate(2.5deg) scale(0.99); }
+  75% { transform: translateY(-6px) rotate(-1.5deg) scale(1.02); }
+}
+
+.panda-alive {
+  animation: pandaBounce 2.2s ease-in-out infinite;
+}
+
+/* Gift 2: Soft flower sway & floating hearts */
+@keyframes flowerSway {
+  0%, 100% { transform: rotate(-1.8deg) scale(1); }
+  50% { transform: rotate(1.8deg) scale(1.025); }
+}
+
+.flower-alive {
+  animation: flowerSway 3.4s ease-in-out infinite;
+}
+
+@keyframes floatHeart {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  20% { opacity: 0.9; }
+  100% {
+    transform: translateY(-90px) translateX(var(--hx, 15px)) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.float-heart {
+  animation: floatHeart var(--dur, 2.8s) ease-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* Smooth modal / scene fade in */
+@keyframes sceneReveal {
+  0% { opacity: 0; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.scene-reveal {
+  animation: sceneReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* No button quick vanish */
+@keyframes poofOut {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; }
+  35% { transform: scale(1.12) rotate(-10deg); opacity: 0.85; }
+  100% { transform: scale(0.1) rotate(18deg); opacity: 0; }
+}
+
+.no-poof {
+  animation: poofOut 0.38s cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
