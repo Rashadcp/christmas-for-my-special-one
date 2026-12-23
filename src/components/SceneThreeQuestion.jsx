@@ -67,11 +67,19 @@ export function SceneThreeQuestion({ onReplay }) {
         <audio ref={audioRef} src={WISH_CONTENT.songSrc} preload="auto" />
 
         {videoEnded && (
-          <div className="scene-reveal fixed inset-x-0 bottom-8 z-20 flex justify-center sm:bottom-10">
+          <div className="scene-reveal fixed inset-0 z-20 flex flex-col items-center justify-center bg-black/65 px-6 text-center backdrop-blur-sm">
+            <p
+              className="max-w-xl whitespace-pre-line font-serif text-2xl italic leading-relaxed text-[#fff6e6] sm:text-3xl"
+              style={{
+                textShadow: '0 4px 20px rgba(0, 0, 0, 0.7), 0 0 28px rgba(244, 185, 66, 0.35)',
+              }}
+            >
+              {'Of all the memories this year, I’m so glad I got to make some with you.\nMerry Christmas, Yoshi. I cherish you and the little moments we share. 🤍'}
+            </p>
             <button
               type="button"
               onClick={onReplay}
-              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/60 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-transform hover:scale-105 hover:bg-black/80"
+              className="mt-8 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-transform hover:scale-105 hover:bg-white/20"
             >
               <RotateCcw className="h-4 w-4" />
               <span>Watch Again from Start</span>
@@ -123,8 +131,8 @@ export function SceneThreeQuestion({ onReplay }) {
         </div>
 
         {noStatus === 'hidden' && (
-          <p className="scene-reveal mt-5 text-sm font-medium text-[#ffd6e6]">
-            Only Yes is allowed ✨
+          <p className="scene-reveal mt-5 text-base font-medium text-[#ffd6e6] sm:text-lg">
+            Are you sureeee? 👀🫤
           </p>
         )}
       </div>

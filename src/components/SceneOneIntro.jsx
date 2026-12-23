@@ -1,54 +1,28 @@
 import SantaFlight from './SantaFlight.jsx';
+import InfiniteSpiral from './InfiniteSpiral.jsx';
 import { useState, useEffect, useMemo } from 'react';
-import { playBalloonPop, playChime } from '../utils/sound.js';
+import { ArrowRight } from 'lucide-react';
+import { playChime } from '../utils/sound.js';
 
-const BALLOONS = [
-  { id: 0, color: '#e63946', glow: '#ff6b77', delay: '0s', bobDur: '3.0s', offsetClass: 'mt-4' },
-  { id: 1, color: '#f4b942', glow: '#ffe082', delay: '0.16s', bobDur: '3.4s', offsetClass: '-mt-6' },
-  { id: 2, color: '#2a9d8f', glow: '#6fe3d4', delay: '0.3s', bobDur: '2.9s', offsetClass: 'mt-2' },
-  { id: 3, color: '#f2a2c0', glow: '#ffd6e6', delay: '0.44s', bobDur: '3.6s', offsetClass: '-mt-4' },
+const POLAROID_IMAGES = [
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.24.26 PM.jpeg'), alt: 'Polaroid memory 1' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.09 PM.jpeg'), alt: 'Polaroid memory 2' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.10 PM.jpeg'), alt: 'Polaroid memory 3' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.10 PM (1).jpeg'), alt: 'Polaroid memory 4' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.10 PM (2).jpeg'), alt: 'Polaroid memory 5' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.11 PM.jpeg'), alt: 'Polaroid memory 6' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.11 PM (1).jpeg'), alt: 'Polaroid memory 7' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.11 PM (2).jpeg'), alt: 'Polaroid memory 8' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.12 PM.jpeg'), alt: 'Polaroid memory 9' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.12 PM (1).jpeg'), alt: 'Polaroid memory 10' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.12 PM (2).jpeg'), alt: 'Polaroid memory 11' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.13 PM.jpeg'), alt: 'Polaroid memory 12' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.13 PM (1).jpeg'), alt: 'Polaroid memory 13' },
+  { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.27.13 PM (2).jpeg'), alt: 'Polaroid memory 14' },
 ];
 
-function BurstEffect({ color }) {
-  const dots = useMemo(
-    () =>
-      Array.from({ length: 14 }, (_, i) => {
-        const angle = (i / 14) * Math.PI * 2;
-        const dist = 48 + Math.random() * 44;
-        return {
-          id: i,
-          tx: `${Math.cos(angle) * dist}px`,
-          ty: `${Math.sin(angle) * dist}px`,
-          size: 5 + (i % 3) * 3,
-          col: i % 2 === 0 ? color : '#fff8ee',
-        };
-      }),
-    [color]
-  );
-
-  return (
-    <div className="pointer-events-none relative flex h-24 w-24 items-center justify-center">
-      {dots.map((d) => (
-        <span
-          key={d.id}
-          className="pop-particle absolute rounded-full"
-          style={{
-            width: d.size,
-            height: d.size,
-            backgroundColor: d.col,
-            '--tx': d.tx,
-            '--ty': d.ty,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
 export function SceneOneIntro({ onComplete }) {
-  const [phase, setPhase] = useState('sleigh'); // 'sleigh' | 'balloons'
-  const [popped, setPopped] = useState([]);
-  const [justPopped, setJustPopped] = useState([]);
+  const [phase, setPhase] = useState('sleigh'); // 'sleigh' | 'memories' | 'shooting-star'
 
   const stars = useMemo(
     () =>
@@ -76,31 +50,22 @@ export function SceneOneIntro({ onComplete }) {
     []
   );
 
-  // After Santa finishes gliding left -> right, bring up the 4 balloons
+  // After Santa finishes gliding left -> right, show the polaroid InfiniteSpiral
   useEffect(() => {
     const timer = setTimeout(() => {
-      setPhase('balloons');
+      setPhase('memories');
     }, 6400);
     return () => clearTimeout(timer);
   }, []);
 
-  const handlePop = (id) => {
-    if (popped.includes(id)) return;
-    playBalloonPop();
-    const nextPopped = [...popped, id];
-    setPopped(nextPopped);
-    setJustPopped((prev) => [...prev, id]);
+  const handleSpiralEnd = () => {
+    playChime(784, 0.9, 0.06);
+    setPhase('shooting-star');
+  };
 
-    setTimeout(() => {
-      setJustPopped((prev) => prev.filter((item) => item !== id));
-    }, 700);
-
-    if (nextPopped.length === 4) {
-      playChime(1046.5, 0.7, 0.08);
-      setTimeout(() => {
-        onComplete();
-      }, 650);
-    }
+  const handleContinue = () => {
+    playChime(1046.5, 0.7, 0.08);
+    onComplete();
   };
 
   return (
@@ -156,70 +121,98 @@ export function SceneOneIntro({ onComplete }) {
         </>
       )}
 
-      {/* 4 Poppable Balloons floating from bottom to center */}
-      {phase === 'balloons' && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center px-6">
-          <div className="grid grid-cols-2 place-items-center gap-x-10 gap-y-4 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-12">
-            {BALLOONS.map((b) => {
-              const isPopped = popped.includes(b.id);
-              const isBursting = justPopped.includes(b.id);
-
-              if (isPopped && isBursting) {
-                return (
-                  <div key={b.id} className={b.offsetClass}>
-                    <BurstEffect color={b.color} />
-                  </div>
-                );
-              }
-              if (isPopped) {
-                return <div key={b.id} className="h-24 w-20 sm:h-36 sm:w-28" />;
-              }
-
-              return (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() => handlePop(b.id)}
-                  className={`balloon-rise group cursor-pointer border-0 bg-transparent p-0 focus:outline-none ${b.offsetClass}`}
-                  style={{ animationDelay: b.delay }}
-                  aria-label="Pop balloon"
-                >
-                  <div
-                    className="balloon-bob flex flex-col items-center transition-transform duration-150 group-hover:scale-110 group-active:scale-90"
-                    style={{ '--dur': b.bobDur, '--delay': b.delay }}
-                  >
-                    {/* Glossy balloon body */}
-                    <div
-                      className="relative h-28 w-24 rounded-[50%_50%_46%_46%/56%_56%_44%_44%] sm:h-36 sm:w-28"
-                      style={{
-                        background: `radial-gradient(circle at 32% 28%, #ffffffcc 0%, ${b.glow} 22%, ${b.color} 68%, #00000044 100%)`,
-                        boxShadow: `0 18px 42px ${b.color}66, inset -6px -10px 18px rgba(0,0,0,0.22)`,
-                      }}
-                    >
-                      <span className="absolute left-5 top-5 h-7 w-3.5 rotate-[24deg] rounded-full bg-white/55 blur-[1px]" />
-                    </div>
-                    {/* Knot */}
-                    <div
-                      className="-mt-1 h-2.5 w-3.5"
-                      style={{
-                        backgroundColor: b.color,
-                        clipPath: 'polygon(0 0, 100% 0, 65% 100%, 35% 100%)',
-                      }}
-                    />
-                    {/* Curly string */}
-                    <svg width="20" height="58" viewBox="0 0 20 58" className="-mt-0.5 opacity-80">
-                      <path
-                        d="M10 0 Q18 14 10 28 T10 58"
-                        stroke="#fff8ee"
-                        strokeWidth="1.6"
-                        fill="none"
-                      />
-                    </svg>
-                  </div>
-                </button>
-              );
-            })}
+      {/* InfiniteSpiral Polaroid Gallery */}
+      {phase === 'memories' && (
+        <div className="scene-reveal absolute inset-0 z-30 flex flex-col items-center justify-center px-4 pb-10">
+          <div style={{ height: '600px', maxHeight: '72dvh', width: '100%', position: 'relative', overflow: 'hidden' }}>
+            <InfiniteSpiral
+              items={POLAROID_IMAGES}
+              animationMode="auto"
+              speed={0.55}
+              radius={170}
+              cardWidth={180}
+              cardHeight={150}
+              verticalSpacing={64}
+              perspective={1000}
+              cardRadius={10}
+              centerScale={1.2}
+              edgeBlur={6}
+              cardsPerTurn={7}
+              pauseOnHover
+              direction="up"
+              rotation={0}
+              cardTilt={0}
+              edgeFade={0.3}
+              imageFit="contain"
+              grayscale={1}
+              onCycleEnd={handleSpiralEnd}
+            />
           </div>
+
+          <button
+            type="button"
+            onClick={handleSpiralEnd}
+            className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#fff6d6]/30 bg-[#fff6d6]/10 px-6 py-2.5 text-xs font-semibold tracking-wide text-[#fff6d6] backdrop-blur-sm transition-transform hover:scale-[1.04] hover:bg-[#fff6d6]/20 active:scale-[0.97]"
+          >
+            <span>Make a Wish</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Shooting Star & New Year Greeting */}
+      {phase === 'shooting-star' && (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden px-6 text-center">
+          {/* Main bright shooting star + two softer companions */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <span
+              className="shooting-star"
+              style={{
+                '--star-top': '16%',
+                '--star-len': '260px',
+                '--star-dur': '2.1s',
+                '--star-delay': '0.1s',
+              }}
+            />
+            <span
+              className="shooting-star"
+              style={{
+                '--star-top': '32%',
+                '--star-len': '160px',
+                '--star-dur': '1.8s',
+                '--star-delay': '0.65s',
+              }}
+            />
+            <span
+              className="shooting-star"
+              style={{
+                '--star-top': '10%',
+                '--star-len': '180px',
+                '--star-dur': '2.3s',
+                '--star-delay': '1.4s',
+              }}
+            />
+          </div>
+
+          <p
+            className="wish-greeting-in max-w-2xl font-serif text-2xl italic leading-relaxed text-[#ffedbb] sm:text-4xl"
+            style={{
+              '--wish-delay': '1.1s',
+              textShadow: '0 4px 18px rgba(4, 16, 29, 0.85), 0 0 32px rgba(244, 185, 66, 0.42)',
+            }}
+          >
+            “I  hope the coming year brings you as much happiness as this one did.🫶”
+          </p>
+
+          <button
+            type="button"
+            onClick={handleContinue}
+            className="wish-greeting-in mt-10 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f4b942] to-[#ffcf70] px-8 py-3.5 text-sm font-bold text-[#2b0b12] shadow-[0_14px_38px_rgba(244,185,66,0.42)] transition-transform hover:scale-[1.05] active:scale-[0.97]"
+            style={{ '--wish-delay': '2.0s' }}
+          >
+            <span>Open Your Gifts</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       )}
 

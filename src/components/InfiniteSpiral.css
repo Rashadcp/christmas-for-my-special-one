@@ -1,0 +1,43 @@
+.infinite-spiral-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.infinite-spiral-root.is-draggable {
+  cursor: grab;
+}
+
+.infinite-spiral-root.is-draggable:active {
+  cursor: grabbing;
+}
+
+.infinite-spiral-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.infinite-spiral-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+  will-change: transform, opacity, filter;
+  backface-visibility: visible;
+}
+
+.infinite-spiral-card img {
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
