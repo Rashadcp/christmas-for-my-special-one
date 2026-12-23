@@ -1,8 +1,10 @@
 import SantaFlight from './SantaFlight.jsx';
 import InfiniteSpiral from './InfiniteSpiral.jsx';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { playChime } from '../utils/sound.js';
+
+const CAROUSEL_AUDIO_SRC = encodeURI('/Wham! - Last Christmas.mp3');
 
 const POLAROID_IMAGES = [
   { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.24.26 PM.jpeg'), alt: 'Polaroid memory 1' },
@@ -23,6 +25,7 @@ const POLAROID_IMAGES = [
 
 export function SceneOneIntro({ onComplete }) {
   const [phase, setPhase] = useState('sleigh'); // 'sleigh' | 'memories' | 'shooting-star'
+  const carouselAudioRef = useRef(null);
 
   const stars = useMemo(
     () =>
@@ -58,6 +61,48 @@ export function SceneOneIntro({ onComplete }) {
     return () => clearTimeout(timer);
   }, []);
 
+  // Play the Christmas mp3 only while the InfiniteSpiral carousel is running
+  useEffect(() => {
+    const audio = carouselAudioRef.current;
+    if (!audio) return undefined;
+
+    if (phase !== 'memories') {
+      audio.pause();
+      audio.currentTime = 0;
+      return undefined;
+    }
+
+    audio.currentTime = 0;
+    audio.volume = 0.85;
+    let resumeHandler = null;
+
+    const tryPlay = () => {
+      audio.play().catch(() => {
+        if (!resumeHandler) {
+          resumeHandler = () => {
+            audio.play().catch(() => {});
+            window.removeEventListener('pointerdown', resumeHandler);
+            window.removeEventListener('keydown', resumeHandler);
+            resumeHandler = null;
+          };
+          window.addEventListener('pointerdown', resumeHandler, { once: true });
+          window.addEventListener('keydown', resumeHandler, { once: true });
+        }
+      });
+    };
+
+    tryPlay();
+
+    return () => {
+      if (resumeHandler) {
+        window.removeEventListener('pointerdown', resumeHandler);
+        window.removeEventListener('keydown', resumeHandler);
+      }
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, [phase]);
+
   const handleSpiralEnd = () => {
     playChime(784, 0.9, 0.06);
     setPhase('shooting-star');
@@ -70,6 +115,7 @@ export function SceneOneIntro({ onComplete }) {
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#04101d] via-[#0a2239] to-[#13384a]">
+      <audio ref={carouselAudioRef} src={CAROUSEL_AUDIO_SRC} preload="auto" loop />
       {/* Crescent Moon */}
       <div className="pointer-events-none absolute right-[8%] top-[8%] h-16 w-16 rounded-full bg-[#fff6d6] shadow-[0_0_60px_rgba(255,244,200,0.55)] sm:right-[12%] sm:top-[10%] sm:h-28 sm:w-28">
         <div className="absolute -right-1.5 -top-1.5 h-16 w-16 rounded-full bg-[#061524] sm:-right-2 sm:-top-2 sm:h-28 sm:w-28" />

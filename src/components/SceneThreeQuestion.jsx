@@ -82,7 +82,7 @@ export function SceneThreeQuestion({ onReplay }) {
               className="mt-8 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-transform hover:scale-105 hover:bg-white/20"
             >
               <RotateCcw className="h-4 w-4" />
-              <span>Watch Again from Start</span>
+              <span>One more time?🥹</span>
             </button>
           </div>
         )}
