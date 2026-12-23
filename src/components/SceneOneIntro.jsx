@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { playChime } from '../utils/sound.js';
 
-const CAROUSEL_AUDIO_SRC = encodeURI('/Wham! - Last Christmas.mp3');
+const CAROUSEL_AUDIO_SRC = encodeURI('/Sia_-_Snowman_Instrumental_by_Djancarlo_Shatunov_(mp3.pm).mp3');
 
 const POLAROID_IMAGES = [
   { src: encodeURI('/polaroid/WhatsApp Image 2026-12-23 at 3.24.26 PM.jpeg'), alt: 'Polaroid memory 1' },
