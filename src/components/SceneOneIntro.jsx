@@ -1,7 +1,7 @@
 import SantaFlight from './SantaFlight.jsx';
 import InfiniteSpiral from './InfiniteSpiral.jsx';
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { playChime } from '../utils/sound.js';
 
 const CAROUSEL_AUDIO_SRC = encodeURI('/Sia_-_Snowman_Instrumental_by_Djancarlo_Shatunov_(mp3.pm).mp3');
@@ -25,6 +25,8 @@ const POLAROID_IMAGES = [
 
 export function SceneOneIntro({ onComplete }) {
   const [phase, setPhase] = useState('sleigh'); // 'sleigh' | 'memories' | 'shooting-star'
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [isMusicBlocked, setIsMusicBlocked] = useState(false);
   const carouselAudioRef = useRef(null);
 
   const stars = useMemo(
@@ -69,39 +71,87 @@ export function SceneOneIntro({ onComplete }) {
     if (phase !== 'memories') {
       audio.pause();
       audio.currentTime = 0;
+      setIsMusicPlaying(false);
+      setIsMusicBlocked(false);
       return undefined;
     }
 
     audio.currentTime = 0;
     audio.volume = 0.85;
-    let resumeHandler = null;
+    audio.muted = false;
+    let cleanedUp = false;
 
-    const tryPlay = () => {
-      audio.play().catch(() => {
-        if (!resumeHandler) {
-          resumeHandler = () => {
-            audio.play().catch(() => {});
-            window.removeEventListener('pointerdown', resumeHandler);
-            window.removeEventListener('keydown', resumeHandler);
-            resumeHandler = null;
-          };
-          window.addEventListener('pointerdown', resumeHandler, { once: true });
-          window.addEventListener('keydown', resumeHandler, { once: true });
-        }
+    const unlockEvents = ['touchend', 'click', 'keydown'];
+
+    const removeUnlockListeners = () => {
+      unlockEvents.forEach((evt) => {
+        window.removeEventListener(evt, handleUnlock, true);
       });
     };
 
-    tryPlay();
+    const handleUnlock = () => {
+      if (cleanedUp) return;
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            if (!cleanedUp) {
+              setIsMusicPlaying(true);
+              setIsMusicBlocked(false);
+              removeUnlockListeners();
+            }
+          })
+          .catch(() => {});
+      }
+    };
+
+    const startPromise = audio.play();
+    if (startPromise !== undefined) {
+      startPromise
+        .then(() => {
+          if (!cleanedUp) {
+            setIsMusicPlaying(true);
+            setIsMusicBlocked(false);
+          }
+        })
+        .catch(() => {
+          if (!cleanedUp) {
+            setIsMusicPlaying(false);
+            setIsMusicBlocked(true);
+            unlockEvents.forEach((evt) => {
+              window.addEventListener(evt, handleUnlock, { capture: true, passive: true });
+            });
+          }
+        });
+    }
 
     return () => {
-      if (resumeHandler) {
-        window.removeEventListener('pointerdown', resumeHandler);
-        window.removeEventListener('keydown', resumeHandler);
-      }
+      cleanedUp = true;
+      removeUnlockListeners();
       audio.pause();
       audio.currentTime = 0;
+      setIsMusicPlaying(false);
+      setIsMusicBlocked(false);
     };
   }, [phase]);
+
+  const handleToggleMusic = () => {
+    const audio = carouselAudioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      audio.muted = false;
+      audio
+        .play()
+        .then(() => {
+          setIsMusicPlaying(true);
+          setIsMusicBlocked(false);
+        })
+        .catch(() => {});
+    } else {
+      audio.pause();
+      setIsMusicPlaying(false);
+    }
+  };
 
   const handleSpiralEnd = () => {
     playChime(784, 0.9, 0.06);
@@ -115,7 +165,7 @@ export function SceneOneIntro({ onComplete }) {
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#04101d] via-[#0a2239] to-[#13384a]">
-      <audio ref={carouselAudioRef} src={CAROUSEL_AUDIO_SRC} preload="auto" loop />
+      <audio ref={carouselAudioRef} src={CAROUSEL_AUDIO_SRC} preload="auto" playsInline loop />
       {/* Crescent Moon */}
       <div className="pointer-events-none absolute right-[8%] top-[8%] h-16 w-16 rounded-full bg-[#fff6d6] shadow-[0_0_60px_rgba(255,244,200,0.55)] sm:right-[12%] sm:top-[10%] sm:h-28 sm:w-28">
         <div className="absolute -right-1.5 -top-1.5 h-16 w-16 rounded-full bg-[#061524] sm:-right-2 sm:-top-2 sm:h-28 sm:w-28" />
@@ -170,6 +220,25 @@ export function SceneOneIntro({ onComplete }) {
       {/* InfiniteSpiral Polaroid Gallery */}
       {phase === 'memories' && (
         <div className="scene-reveal absolute inset-0 z-30 flex flex-col items-center justify-center px-4 pb-10">
+          <button
+            type="button"
+            onClick={handleToggleMusic}
+            className="absolute right-4 top-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#fff6d6]/30 bg-[#04101d]/60 px-3.5 py-2 text-xs font-medium text-[#fff6d6] backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
+            aria-label={isMusicPlaying ? 'Mute music' : 'Play music'}
+          >
+            {isMusicPlaying ? (
+              <>
+                <Volume2 className="h-3.5 w-3.5 text-[#f4b942]" />
+                <span>Music on</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="h-3.5 w-3.5 text-[#fff6d6]/80" />
+                <span>{isMusicBlocked ? 'Tap for music' : 'Music off'}</span>
+              </>
+            )}
+          </button>
+
           <div style={{ height: '600px', maxHeight: '72dvh', width: '100%', position: 'relative', overflow: 'hidden' }}>
             <InfiniteSpiral
               items={POLAROID_IMAGES}
