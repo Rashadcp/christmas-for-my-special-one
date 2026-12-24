@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
-import { ArrowRight, Check, Gift, Heart, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Gift, Heart, X } from 'lucide-react';
 import { WISH_CONTENT } from '../data/wishContent.js';
 import { playGiftOpen } from '../utils/sound.js';
 
@@ -199,28 +199,6 @@ export function SceneTwoGifts({ onNext }) {
         <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 1.85, 6.8], fov: 36 }}>
           <ResponsiveGiftStage openedIds={openedIds} onSelect={handleOpenGift} />
         </Canvas>
-      </div>
-
-      {/* Accessible quick-tap labels under the 3D boxes */}
-      <div className="z-20 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
-        {WISH_CONTENT.gifts.map((gift) => {
-          const isOpen = openedIds.includes(gift.id);
-          return (
-            <button
-              key={gift.id}
-              type="button"
-              onClick={() => handleOpenGift(gift)}
-              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition-all hover:scale-[1.04] active:scale-[0.96] sm:text-sm ${
-                isOpen
-                  ? 'border border-[#f4b942]/45 bg-[#f4b942]/15 text-[#ffe6a7]'
-                  : 'bg-[#FFF8EE] text-[#2d0b14] shadow-lg'
-              }`}
-            >
-              {isOpen ? <Check className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5 text-[#c91f2a]" />}
-              <span>{isOpen ? `${gift.label} (View Again)` : `Open ${gift.label}`}</span>
-            </button>
-          );
-        })}
       </div>
 
       {/* Continue button once all 3 boxes are opened */}

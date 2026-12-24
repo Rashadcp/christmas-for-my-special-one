@@ -25,6 +25,7 @@ export default function InfiniteSpiral({
   edgeFade = 0.3,
   imageFit = 'cover',
   grayscale = 1,
+  loop = true,
   onCycleEnd,
   className = '',
   style = {},
@@ -84,15 +85,28 @@ export default function InfiniteSpiral({
 
       const isPaused = pauseOnHover && hoveredRef.current;
 
-      if (autoEnabled && !draggingRef.current && !isPaused) {
+      if (autoEnabled && !draggingRef.current && !isPaused && (loop || !cycleEndedRef.current)) {
         const delta = speed * verticalSpacing * dt;
-        progressRef.current += dirSign * delta;
-        traveledRef.current += delta;
+        const stopDistance = loop ? totalHeight : Math.max((count - 1) * verticalSpacing, 0);
+        const nextTraveled = traveledRef.current + delta;
 
-        if (!cycleEndedRef.current && traveledRef.current >= totalHeight) {
+        if (!loop && nextTraveled >= stopDistance) {
+          const remaining = Math.max(stopDistance - traveledRef.current, 0);
+          progressRef.current += dirSign * remaining;
+          traveledRef.current = stopDistance;
           cycleEndedRef.current = true;
           if (onCycleEndRef.current) {
             onCycleEndRef.current();
+          }
+        } else {
+          progressRef.current += dirSign * delta;
+          traveledRef.current = nextTraveled;
+
+          if (!cycleEndedRef.current && traveledRef.current >= stopDistance) {
+            cycleEndedRef.current = true;
+            if (onCycleEndRef.current) {
+              onCycleEndRef.current();
+            }
           }
         }
       }
@@ -111,7 +125,7 @@ export default function InfiniteSpiral({
         if (!el) continue;
 
         const rawY = i * verticalSpacing + progressRef.current;
-        const wrappedY = wrapModulo(rawY + halfSpan, totalHeight) - halfSpan;
+        const wrappedY = loop ? wrapModulo(rawY + halfSpan, totalHeight) - halfSpan : rawY;
 
         // Continuous angle tied to vertical position for a true endless helix
         const indexPosition = wrappedY / verticalSpacing;
@@ -169,6 +183,7 @@ export default function InfiniteSpiral({
     edgeBlur,
     edgeFade,
     grayscale,
+    loop,
     pauseOnHover,
     radius,
     speed,

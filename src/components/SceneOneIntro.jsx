@@ -37,7 +37,8 @@ const POLAROID_IMAGES = [
 ];
 
 export function SceneOneIntro({ onComplete }) {
-  const [phase, setPhase] = useState('sleigh'); // 'sleigh' | 'memories' | 'shooting-star'
+  const [phase, setPhase] = useState('sleigh'); // 'sleigh' | 'welcome' | 'memories' | 'shooting-star'
+  const [spiralFinished, setSpiralFinished] = useState(false);
   const carouselAudioRef = useRef(null);
 
   const stars = useMemo(
@@ -66,63 +67,48 @@ export function SceneOneIntro({ onComplete }) {
     []
   );
 
-  // After Santa finishes gliding left -> right, show the polaroid InfiniteSpiral
+  // After Santa finishes gliding left -> right, show the Tap to open overlay
   useEffect(() => {
+    if (phase !== 'sleigh') return undefined;
     const timer = setTimeout(() => {
-      setPhase('memories');
+      setPhase('welcome');
     }, 6400);
     return () => clearTimeout(timer);
-  }, []);
+  }, [phase]);
 
-  // Always play Justin Bieber - Mistletoe continuously during the intro
+  // Clean up audio when leaving SceneOneIntro
   useEffect(() => {
-    const audio = carouselAudioRef.current;
-    if (!audio) return undefined;
-
-    audio.currentTime = 0;
-    audio.volume = 0.85;
-    audio.muted = false;
-    let cleanedUp = false;
-
-    const unlockEvents = ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'];
-
-    const removeUnlockListeners = () => {
-      unlockEvents.forEach((evt) => {
-        window.removeEventListener(evt, tryPlay, true);
-      });
-    };
-
-    const tryPlay = () => {
-      if (cleanedUp) return;
-      const playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise
-          .then(() => {
-            if (!cleanedUp) {
-              removeUnlockListeners();
-            }
-          })
-          .catch(() => {
-            // Mobile browser blocked autoplay; keep listeners active to start on first gesture
-          });
+    return () => {
+      const audio = carouselAudioRef.current;
+      if (audio) {
+        audio.pause();
+        if (audio.readyState > 0) audio.currentTime = 0;
       }
     };
-
-    unlockEvents.forEach((evt) => {
-      window.addEventListener(evt, tryPlay, { capture: true, passive: true });
-    });
-
-    tryPlay();
-
-    return () => {
-      cleanedUp = true;
-      removeUnlockListeners();
-      audio.pause();
-      audio.currentTime = 0;
-    };
   }, []);
 
-  const handleSpiralEnd = () => {
+  // Unlock and play music directly inside the user's tap gesture (required on iOS/Android)
+  const handleStart = () => {
+    const audio = carouselAudioRef.current;
+    if (audio) {
+      audio.volume = 0.85;
+      audio.muted = false;
+      if (audio.readyState > 0 && audio.currentTime > 0) {
+        audio.currentTime = 0;
+      }
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {});
+      }
+    }
+    setPhase('memories');
+  };
+
+  const handleSpiralComplete = () => {
+    setSpiralFinished(true);
+  };
+
+  const handleMakeWish = () => {
     playChime(784, 0.9, 0.06);
     setPhase('shooting-star');
   };
@@ -134,7 +120,7 @@ export function SceneOneIntro({ onComplete }) {
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#04101d] via-[#0a2239] to-[#13384a]">
-      <audio ref={carouselAudioRef} src={CAROUSEL_AUDIO_SRC} preload="auto" autoPlay playsInline loop />
+      <audio ref={carouselAudioRef} src={CAROUSEL_AUDIO_SRC} preload="auto" playsInline loop />
       {/* Crescent Moon */}
       <div className="pointer-events-none absolute right-[8%] top-[8%] h-16 w-16 rounded-full bg-[#fff6d6] shadow-[0_0_60px_rgba(255,244,200,0.55)] sm:right-[12%] sm:top-[10%] sm:h-28 sm:w-28">
         <div className="absolute -right-1.5 -top-1.5 h-16 w-16 rounded-full bg-[#061524] sm:-right-2 sm:-top-2 sm:h-28 sm:w-28" />
@@ -179,6 +165,28 @@ export function SceneOneIntro({ onComplete }) {
       {/* Glowing aurora mist */}
       <div className="pointer-events-none absolute inset-x-0 top-[18%] h-56 bg-gradient-to-r from-emerald-400/0 via-emerald-300/[0.08] to-sky-300/0 blur-3xl" />
 
+      {phase === 'welcome' && (
+        <div
+          className="absolute inset-0 z-40 flex flex-col items-center justify-center px-6 text-center"
+          onClick={handleStart}
+        >
+          <p className="mb-3 font-serif text-sm italic tracking-wide text-[#ffedbb]/80 sm:text-base">
+            A little Christmas surprise
+          </p>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleStart();
+            }}
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f4b942] to-[#ffcf70] px-9 py-3.5 text-sm font-bold tracking-wide text-[#2b0b12] shadow-[0_14px_40px_rgba(244,185,66,0.45)] transition-transform duration-200 hover:scale-105 active:scale-95"
+          >
+            <span>Tap to open</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {phase === 'sleigh' && (
         <>
           <SantaFlight />
@@ -201,7 +209,7 @@ export function SceneOneIntro({ onComplete }) {
               perspective={1000}
               cardRadius={10}
               centerScale={1.2}
-              edgeBlur={6}
+              edgeBlur={0}
               cardsPerTurn={7}
               pauseOnHover
               direction="up"
@@ -209,19 +217,22 @@ export function SceneOneIntro({ onComplete }) {
               cardTilt={0}
               edgeFade={0.3}
               imageFit="contain"
-              grayscale={1}
-              onCycleEnd={handleSpiralEnd}
+              grayscale={0}
+              loop={false}
+              onCycleEnd={handleSpiralComplete}
             />
           </div>
 
-          <button
-            type="button"
-            onClick={handleSpiralEnd}
-            className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#fff6d6]/30 bg-[#fff6d6]/10 px-6 py-2.5 text-xs font-semibold tracking-wide text-[#fff6d6] backdrop-blur-sm transition-transform hover:scale-[1.04] hover:bg-[#fff6d6]/20 active:scale-[0.97]"
-          >
-            <span>Make a Wish</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+          {spiralFinished && (
+            <button
+              type="button"
+              onClick={handleMakeWish}
+              className="scene-reveal mt-5 inline-flex items-center justify-center gap-2.5 rounded-full border border-[#fff6d6]/35 bg-[#fff6d6]/15 px-10 py-4 text-base font-semibold tracking-wide text-[#fff6d6] shadow-[0_12px_36px_rgba(4,16,29,0.45)] backdrop-blur-md transition-transform hover:scale-[1.05] hover:bg-[#fff6d6]/25 active:scale-[0.97]"
+            >
+              <span>Make a Wish</span>
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          )}
         </div>
       )}
 
